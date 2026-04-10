@@ -1,0 +1,357 @@
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;background:#0a0008;font-family:Georgia,serif;overflow-x:hidden}
+
+.page{display:none;min-height:100vh;width:100%;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 0 60px 0;position:relative;overflow:hidden}
+.page.active{display:flex}
+
+canvas.bg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.content{position:relative;z-index:2;width:100%;max-width:700px;padding:0 20px;display:flex;flex-direction:column;align-items:center}
+
+nav{position:relative;z-index:10;width:100%;display:flex;justify-content:center;gap:8px;padding:18px 16px 0;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,180,200,0.3);color:#ffd6e7;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:12px;letter-spacing:1px;transition:all 0.3s;font-family:Georgia,serif}
+.nav-btn:hover,.nav-btn.active{background:rgba(220,80,120,0.3);border-color:rgba(255,150,180,0.7);color:#fff}
+
+.hero-name{font-size:clamp(48px,13vw,88px);background:linear-gradient(135deg,#ffb7d5,#ff6ea0,#ffd6e7,#e91e8c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;line-height:1;margin:10px 0 6px;filter:drop-shadow(0 0 20px rgba(255,100,160,0.5))}
+.hero-sub{font-size:clamp(14px,3.5vw,20px);color:#ffc8dc;letter-spacing:3px;margin-bottom:24px;font-style:italic}
+.date-badge{background:rgba(255,100,160,0.15);border:1px solid rgba(255,150,180,0.4);color:#ffb0cc;padding:6px 20px;border-radius:999px;font-size:12px;letter-spacing:3px;margin-bottom:32px}
+
+.page-title{font-size:clamp(28px,7vw,48px);background:linear-gradient(135deg,#ffd6e7,#ff6ea0,#ffb7d5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin:32px 0 8px}
+.page-desc{font-size:14px;color:rgba(255,200,220,0.7);text-align:center;letter-spacing:2px;margin-bottom:28px}
+
+.trait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%;margin-bottom:24px}
+.trait-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,150,180,0.25);border-radius:18px;padding:22px 18px;text-align:center;cursor:pointer;transition:all 0.35s}
+.trait-card:hover{background:rgba(220,80,120,0.2);border-color:rgba(255,150,180,0.6);transform:translateY(-6px) scale(1.02)}
+.trait-icon{font-size:32px;margin-bottom:10px;display:block}
+.trait-title{font-size:15px;color:#ffd6e7;font-weight:500;margin-bottom:6px}
+.trait-text{font-size:12px;color:rgba(255,200,220,0.65);line-height:1.7}
+
+.msg-box{background:rgba(255,100,160,0.08);border:1px solid rgba(255,150,180,0.35);border-radius:22px;padding:32px 28px;width:100%;text-align:center;margin-bottom:24px}
+.msg-text{font-style:italic;font-size:clamp(15px,3.5vw,19px);color:#ffeaf3;line-height:1.9}
+.msg-sig{font-size:12px;color:#ff8ab5;letter-spacing:3px;margin-top:16px}
+
+.wish-wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-bottom:28px}
+.wish-pill{background:rgba(220,80,120,0.15);border:1px solid rgba(255,150,180,0.35);border-radius:999px;padding:9px 20px;font-size:12px;color:#ffd6e7;letter-spacing:1.5px;cursor:pointer;transition:all 0.3s}
+.wish-pill:hover{background:rgba(220,80,120,0.4);transform:scale(1.05)}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.gal-item{border-radius:16px;overflow:hidden;aspect-ratio:1;position:relative;cursor:pointer;transition:transform 0.3s}
+.gal-item:hover{transform:scale(1.05)}
+.gal-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#ffd6e7;letter-spacing:1px;gap:8px}
+.gal-emoji{font-size:28px}
+
+.heart-rain-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+.big-heart-btn{background:linear-gradient(135deg,#e91e8c,#ff6ea0);border:none;border-radius:999px;color:#fff;padding:14px 36px;font-size:14px;letter-spacing:2px;cursor:pointer;font-family:Georgia,serif;margin:10px 0;transition:transform 0.2s,box-shadow 0.2s}
+.big-heart-btn:hover{transform:scale(1.07)}
+.big-heart-btn:active{transform:scale(0.97)}
+
+.letter-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,150,180,0.3);border-radius:20px;padding:28px 24px;width:100%;margin-bottom:20px}
+.letter-line{font-size:14px;color:#ffeaf3;line-height:2;border-bottom:0.5px solid rgba(255,150,180,0.15);padding:6px 0}
+.letter-line:last-child{border-bottom:none}
+
+.heart-svg{display:block;margin:0 auto 20px;animation:hbeat 1.2s ease-in-out infinite}
+@keyframes hbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+.exploding-hearts{position:absolute;top:50%;left:50%;pointer-events:none;z-index:20}
+.exp-h{position:absolute;font-size:20px;animation:explode 1s ease-out forwards}
+@keyframes explode{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0.3)}}
+
+.back-btn{background:transparent;border:1px solid rgba(255,150,180,0.3);color:rgba(255,200,220,0.6);padding:8px 20px;border-radius:999px;cursor:pointer;font-size:11px;letter-spacing:2px;margin-top:10px;transition:all 0.3s;font-family:Georgia,serif}
+.back-btn:hover{border-color:rgba(255,150,180,0.7);color:#ffd6e7}
+</style>
+
+<div id="app">
+
+<div id="home" class="page active">
+  <canvas class="bg" id="bgHome"></canvas>
+  <nav>
+    <button class="nav-btn active" onclick="go('home')">home</button>
+    <button class="nav-btn" onclick="go('about')">who she is</button>
+    <button class="nav-btn" onclick="go('wishes')">wishes</button>
+    <button class="nav-btn" onclick="go('gallery')">memories</button>
+    <button class="nav-btn" onclick="go('letter')">love letter</button>
+  </nav>
+  <div class="content" style="padding-top:20px">
+    <svg class="heart-svg" width="70" height="65" viewBox="0 0 70 65">
+      <path d="M35 60 C35 60 5 40 5 20 C5 10 13 3 22 3 C28 3 33 7 35 11 C37 7 42 3 48 3 C57 3 65 10 65 20 C65 40 35 60 35 60Z" fill="#e91e8c" opacity="0.9"/>
+      <path d="M35 55 C35 55 10 37 10 20 C10 13 17 8 24 8 C29 8 33 11 35 15" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+    </svg>
+    <div class="hero-name">Meharaj</div>
+    <div class="hero-sub">happy birthday, golden soul</div>
+    <div class="date-badge">✦ April 10, 2026 ✦</div>
+    <button class="big-heart-btn" onclick="burstHearts(event)">send her love ♥</button>
+    <div style="font-size:13px;color:rgba(255,200,220,0.5);letter-spacing:2px;margin-top:18px;text-align:center">tap the hearts · explore her pages · celebrate her</div>
+  </div>
+  <div id="burstZone" class="exploding-hearts"></div>
+</div>
+
+<div id="about" class="page">
+  <canvas class="bg" id="bgAbout"></canvas>
+  <nav>
+    <button class="nav-btn" onclick="go('home')">home</button>
+    <button class="nav-btn active" onclick="go('about')">who she is</button>
+    <button class="nav-btn" onclick="go('wishes')">wishes</button>
+    <button class="nav-btn" onclick="go('gallery')">memories</button>
+    <button class="nav-btn" onclick="go('letter')">love letter</button>
+  </nav>
+  <div class="content">
+    <div class="page-title">who is Meharaj?</div>
+    <div class="page-desc">hover each card to feel her magic ✦</div>
+    <div class="trait-grid">
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">💛</span>
+        <div class="trait-title">Golden Heart</div>
+        <div class="trait-text">Her heart is made of pure gold — warm, generous, and glowing with love for everyone around her.</div>
+      </div>
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">🌸</span>
+        <div class="trait-title">Always Caring</div>
+        <div class="trait-text">She cares without being asked. Her love is not occasional — it's constant, like sunlight every day.</div>
+      </div>
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">🌙</span>
+        <div class="trait-title">Rare Maturity</div>
+        <div class="trait-text">Wise beyond her years. In a world of noise, she is the quiet, steady voice of sense and grace.</div>
+      </div>
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">🤝</span>
+        <div class="trait-title">Helping Nature</div>
+        <div class="trait-text">The first to show up when someone needs help. Her kindness is a superpower she uses every day.</div>
+      </div>
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">✨</span>
+        <div class="trait-title">True Friend</div>
+        <div class="trait-text">The kind of friend you find once in a lifetime — loyal, real, and irreplaceable in every way.</div>
+      </div>
+      <div class="trait-card" onclick="burstHearts(event)">
+        <span class="trait-icon">🌺</span>
+        <div class="trait-title">Beautiful Soul</div>
+        <div class="trait-text">Her beauty is not just in her face — it lives in every kind word, every gentle act, every warm smile.</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="go('home')">← back to home</button>
+  </div>
+</div>
+
+<div id="wishes" class="page">
+  <canvas class="bg" id="bgWishes"></canvas>
+  <nav>
+    <button class="nav-btn" onclick="go('home')">home</button>
+    <button class="nav-btn" onclick="go('about')">who she is</button>
+    <button class="nav-btn active" onclick="go('wishes')">wishes</button>
+    <button class="nav-btn" onclick="go('gallery')">memories</button>
+    <button class="nav-btn" onclick="go('letter')">love letter</button>
+  </nav>
+  <div class="content">
+    <div class="page-title">birthday wishes</div>
+    <div class="page-desc">tap each wish to send it to the universe ✦</div>
+    <div class="wish-wrap" id="wishWrap">
+      <div class="wish-pill" onclick="sendWish(this,event)">♥ infinite happiness</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">✦ all your dreams come true</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">🌸 health & peace always</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">💫 success in everything</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">🌙 beautiful nights ahead</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">✨ endless blessings</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">💛 love that never fades</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">🌺 joy in the little things</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">🎶 music in your heart</div>
+      <div class="wish-pill" onclick="sendWish(this,event)">🌟 a life beyond your imagination</div>
+    </div>
+    <div id="wishMsg" style="font-size:14px;color:#ff8ab5;letter-spacing:2px;min-height:24px;text-align:center;margin-bottom:16px"></div>
+    <div class="msg-box">
+      <div class="msg-text">"May every single one of these wishes find their way to you, dear Meharaj. You deserve every good thing this world has to give — and so much more."</div>
+    </div>
+    <button class="back-btn" onclick="go('home')">← back to home</button>
+  </div>
+</div>
+
+<div id="gallery" class="page">
+  <canvas class="bg" id="bgGallery"></canvas>
+  <nav>
+    <button class="nav-btn" onclick="go('home')">home</button>
+    <button class="nav-btn" onclick="go('about')">who she is</button>
+    <button class="nav-btn" onclick="go('wishes')">wishes</button>
+    <button class="nav-btn active" onclick="go('gallery')">memories</button>
+    <button class="nav-btn" onclick="go('letter')">love letter</button>
+  </nav>
+  <div class="content">
+    <div class="page-title">a garden of memories</div>
+    <div class="page-desc">every moment with her is a treasure ✦</div>
+    <div class="gallery-grid">
+      <div class="gal-item" style="background:linear-gradient(135deg,#3d0028,#7a0050)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">🌸</div><div>her laughter</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#1a0030,#4a0060)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">✨</div><div>her kindness</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#300020,#600040)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">💛</div><div>her warmth</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#200035,#500055)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">🌙</div><div>late night talks</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#3a0040,#6a0060)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">🤝</div><div>her support</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#280018,#580038)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">🌺</div><div>her smile</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#1e0030,#4e0050)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">💌</div><div>her care</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#350025,#650045)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">🎶</div><div>happy moments</div></div></div>
+      <div class="gal-item" style="background:linear-gradient(135deg,#250038,#550058)" onclick="burstHearts(event)"><div class="gal-inner"><div class="gal-emoji">⭐</div><div>her wisdom</div></div></div>
+    </div>
+    <button class="back-btn" onclick="go('home')" style="margin-top:16px">← back to home</button>
+  </div>
+</div>
+
+<div id="letter" class="page">
+  <canvas class="bg" id="bgLetter"></canvas>
+  <nav>
+    <button class="nav-btn" onclick="go('home')">home</button>
+    <button class="nav-btn" onclick="go('about')">who she is</button>
+    <button class="nav-btn" onclick="go('wishes')">wishes</button>
+    <button class="nav-btn" onclick="go('gallery')">memories</button>
+    <button class="nav-btn active" onclick="go('letter')">love letter</button>
+  </nav>
+  <div class="content">
+    <div class="page-title">a letter for Meharaj</div>
+    <div class="page-desc">written from the heart ✦</div>
+    <div class="letter-box">
+      <div class="letter-line">Dear Meharaj,</div>
+      <div class="letter-line">On this beautiful day, I want you to know how incredibly special you are.</div>
+      <div class="letter-line">You have a golden heart that the world rarely gets to see.</div>
+      <div class="letter-line">Your care and love are not things you perform — they are simply who you are.</div>
+      <div class="letter-line">I have never met someone as maturely beautiful as you.</div>
+      <div class="letter-line">You make the people around you feel safe, seen, and loved.</div>
+      <div class="letter-line">That is a rare and extraordinary gift.</div>
+      <div class="letter-line">May this birthday bring you everything your heart desires.</div>
+      <div class="letter-line">May the universe return to you every ounce of love you give so freely.</div>
+      <div class="letter-line">Happy birthday, dearest friend. The world is brighter because you are in it. 💛</div>
+      <div class="letter-line" style="color:#ff8ab5;letter-spacing:2px;font-size:13px">— with all the love in the world</div>
+    </div>
+    <button class="big-heart-btn" onclick="burstHearts(event)">send her love ♥</button>
+    <button class="back-btn" onclick="go('home')">← back to home</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const pages = ['home','about','wishes','gallery','letter'];
+const canvases = {};
+const ctxs = {};
+const particles = {};
+
+function initCanvas(id) {
+  const c = document.getElementById('bg' + id.charAt(0).toUpperCase() + id.slice(1));
+  if (!c) return;
+  canvases[id] = c;
+  ctxs[id] = c.getContext('2d');
+  const ps = [];
+  const W = () => c.parentElement.offsetWidth || 700;
+  const H = () => c.parentElement.offsetHeight || 800;
+  function resize() { c.width = c.parentElement.offsetWidth || 700; c.height = c.parentElement.offsetHeight || 900; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 80; i++) {
+    ps.push({
+      x: Math.random() * 700,
+      y: Math.random() * 900,
+      r: Math.random() * 2 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -Math.random() * 0.5 - 0.1,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.015 + 0.008,
+      col: Math.random() > 0.5 ? '#ff80b0' : '#ffd6e7'
+    });
+  }
+  particles[id] = { ps, c, ctx: ctxs[id] };
+}
+
+function drawParticles(id) {
+  const d = particles[id];
+  if (!d) return;
+  const { ps, c, ctx } = d;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ps.forEach(p => {
+    p.phase += p.speed;
+    const a = 0.3 + 0.5 * Math.sin(p.phase);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.col;
+    ctx.globalAlpha = a;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -5) p.y = c.height + 5;
+    if (p.x < -5) p.x = c.width + 5;
+    if (p.x > c.width + 5) p.x = -5;
+    const hSize = 7;
+    if (Math.random() < 0.003) {
+      drawHeart(ctx, p.x, p.y, hSize, a * 0.5);
+    }
+  });
+}
+
+function drawHeart(ctx, x, y, s, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#ff6ea0';
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.3);
+  ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.4);
+  ctx.bezierCurveTo(x - s, y + s * 0.8, x, y + s * 1.1, x, y + s * 1.3);
+  ctx.bezierCurveTo(x, y + s * 1.1, x + s, y + s * 0.8, x + s, y + s * 0.4);
+  ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
+  ctx.fill();
+  ctx.restore();
+}
+
+let currentPage = 'home';
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', pages[i] === id);
+  });
+  currentPage = id;
+  if (!particles[id]) initCanvas(id);
+}
+
+function loop() {
+  pages.forEach(id => {
+    if (particles[id]) drawParticles(id);
+  });
+  requestAnimationFrame(loop);
+}
+
+function burstHearts(e) {
+  const zone = document.getElementById('burstZone') || document.body;
+  const hearts = ['♥','♡','❤','💕','💗','💖','💝'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'exp-h';
+    const angle = (i / 14) * Math.PI * 2;
+    const dist = 80 + Math.random() * 80;
+    el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    el.style.color = ['#ff6ea0','#e91e8c','#ff80b0','#ffd6e7','#ff4488'][Math.floor(Math.random()*5)];
+    el.style.fontSize = (14 + Math.random() * 14) + 'px';
+    el.style.animationDelay = (Math.random() * 0.2) + 's';
+    el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    zone.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+}
+
+const wishMsgs = [
+  '✦ sent to the universe!',
+  '♥ flying to her heart!',
+  '✨ wish granted!',
+  '💫 may it come true!',
+  '🌸 the stars heard you!'
+];
+function sendWish(el, e) {
+  burstHearts(e);
+  el.style.background = 'rgba(220,80,120,0.5)';
+  el.style.borderColor = 'rgba(255,150,180,0.9)';
+  const msg = document.getElementById('wishMsg');
+  msg.textContent = wishMsgs[Math.floor(Math.random() * wishMsgs.length)];
+  setTimeout(() => { msg.textContent = ''; }, 2000);
+}
+
+initCanvas('home');
+loop();
+</script>
